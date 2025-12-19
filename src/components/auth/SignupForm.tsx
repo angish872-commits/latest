@@ -1,8 +1,8 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState, useEffect } from 'react';
+import { useFormStatus } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
 import { signUpWithEmail } from '@/app/actions/auth';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -23,7 +23,7 @@ function SubmitButton() {
 export function SignupForm() {
   const router = useRouter();
   const { toast } = useToast();
-  const [state, formAction] = useFormState(signUpWithEmail, { success: false, message: '' });
+  const [state, formAction] = useActionState(signUpWithEmail, { success: false, message: '' });
 
   useEffect(() => {
     if (state.success) {
