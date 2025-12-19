@@ -10,6 +10,10 @@
           "type": "string",
           "description": "Unique identifier for the tenant."
         },
+        "ownerId": {
+          "type": "string",
+          "description": "The UID of the user who owns this tenant profile."
+        },
         "businessName": {
           "type": "string",
           "description": "The name of the tenant's business."
@@ -25,7 +29,7 @@
           "enum": ["active", "inactive", "trial"]
         }
       },
-      "required": ["id", "businessName", "industryType", "subscriptionStatus"]
+      "required": ["id", "ownerId", "businessName", "industryType", "subscriptionStatus"]
     },
     "Bot": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -41,6 +45,10 @@
           "type": "string",
           "description": "Reference to Tenant. (Relationship: Tenant 1:N Bot)"
         },
+        "ownerId": {
+          "type": "string",
+          "description": "The UID of the user who owns this bot."
+        },
         "botName": {
           "type": "string",
           "description": "The name of the bot."
@@ -54,7 +62,7 @@
           "description": "The primary color for the bot's UI, in hex format."
         }
       },
-      "required": ["id", "tenantId", "botName", "systemPersona", "primaryHexColor"]
+      "required": ["id", "tenantId", "ownerId", "botName", "systemPersona", "primaryHexColor"]
     },
     "Knowledge": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -70,6 +78,10 @@
           "type": "string",
           "description": "Reference to Bot. (Relationship: Bot 1:N Knowledge)"
         },
+        "ownerId": {
+          "type": "string",
+          "description": "The UID of the user who owns this knowledge entry."
+        },
         "text_chunk": {
           "type": "string",
           "description": "A chunk of text from a scraped website or PDF."
@@ -82,7 +94,79 @@
           "description": "Vector embedding for the text chunk to enable RAG."
         }
       },
-      "required": ["id", "botId", "text_chunk", "vector"]
+      "required": ["id", "botId", "ownerId", "text_chunk", "vector"]
+    },
+    "Reservation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Reservation",
+      "type": "object",
+      "description": "Represents a reservation for a tenant.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the reservation."
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "The ID of the tenant this reservation belongs to."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "The UID of the user who owns this reservation."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "The name of the customer."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The phone number of the customer."
+        },
+        "appointmentISO": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The appointment time in ISO 8601 format."
+        },
+        "staffMemberName": {
+          "type": "string",
+          "description": "The name of the staff member assigned to the appointment."
+        }
+      },
+      "required": ["id", "tenantId", "ownerId", "customerName", "appointmentISO", "staffMemberName"]
+    },
+    "Policy": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Policy",
+      "type": "object",
+      "description": "Represents an insurance policy.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the policy."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "The UID of the user who owns this policy."
+        },
+        "country": {
+          "type": "string",
+          "enum": ["India", "Nepal"],
+          "description": "The country where the policy is applicable."
+        },
+        "premiumRates": {
+          "type": "number",
+          "description": "The premium rates for the policy."
+        },
+        "coverageDetails": {
+          "type": "string",
+          "description": "Details about the policy coverage."
+        },
+        "claimRatio": {
+          "type": "number",
+          "description": "The claim ratio for the policy."
+        }
+      },
+      "required": ["id", "ownerId", "country", "premiumRates", "coverageDetails"]
     }
   },
   "auth": {
@@ -146,6 +230,42 @@
             {
               "name": "knowledgeId",
               "description": "The unique identifier for the knowledge entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "tenants/{tenantId}/reservations/{reservationId}",
+        "definition": {
+          "entityName": "Reservation",
+          "schema": {
+            "$ref": "#/backend/entities/Reservation"
+          },
+          "description": "Stores reservations for a specific tenant.",
+          "params": [
+            {
+              "name": "tenantId",
+              "description": "The unique identifier for the tenant."
+            },
+            {
+              "name": "reservationId",
+              "description": "The unique identifier for the reservation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "policies/{policyId}",
+        "definition": {
+          "entityName": "Policy",
+          "schema": {
+            "$ref": "#/backend/entities/Policy"
+          },
+          "description": "Stores insurance policies.",
+          "params": [
+            {
+              "name": "policyId",
+              "description": "The unique identifier for the policy."
             }
           ]
         }
