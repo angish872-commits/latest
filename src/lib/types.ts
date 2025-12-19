@@ -12,7 +12,7 @@ export type Bot = {
   name: string;
   systemPrompt: string;
   primaryColor: string;
-  userId: string;
+  ownerId: string;
   createdAt: Timestamp;
 };
 

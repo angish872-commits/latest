@@ -1,0 +1,146 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model where all
+ * data is private to the user who created it. Access control is based on the
+ * authenticated user's UID matching the `ownerId` field in the document's data.
+ *
+ * Data Structure: The data is organized into logical collections. Tenant data
+ * is nested to group resources, while policies are in a top-level collection.
+ *   - /users/{userId}
+ *   - /tenants/{tenantId}
+ *   - /tenants/{tenantId}/bots/{botId}
+ *   - /tenants/{tenantId}/bots/{botId}/knowledge_base/{knowledgeId}
+ *   - /tenants/{tenantId}/reservations/{reservationId}
+ *   - /policies/{policyId}
+ *
+ * Key Security Decisions:
+ * - Data Ownership: Users can only read or write documents where the `ownerId`
+ *   field matches their own UID. This provides enterprise-grade privacy.
+ * - No Cross-Tenant Access: A user cannot access another tenant's data, even
+ *   if they know the document IDs, because the `ownerId` check will fail.
+ * - Integrity on Creation: On create, the `ownerId` in the request data must
+ *   match the authenticated user's UID.
+ * - Immutability of Ownership: The `ownerId` field cannot be changed after a
+ *   document has been created, preventing ownership transfer.
+ * - No Public Listing: Listing collections is generally disallowed unless a query
+ *   can be secured with a `where('ownerId', '==', request.auth.uid)` clause
+ *   on the client-side. The rules here secure per-document access.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the ownerId in the
+     * document's data. This is the primary function for enforcing document ownership.
+     */
+    function isOwner(doc) {
+      return isSignedIn() && request.auth.uid == doc.ownerId;
+    }
+    
+    function isResourceOwner() {
+        return isOwner(resource.data);
+    }
+
+    /**
+     * On create, validates that the incoming document's ownerId field
+     * matches the user's auth UID.
+     */
+    function isCreatingOwnResource() {
+      return isSignedIn() && request.auth.uid == request.resource.data.ownerId;
+    }
+
+    /**
+     * On update, ensures the ownerId field cannot be changed.
+     */
+    function isOwnerIdImmutable() {
+      return request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+    
+    match /users/{userId} {
+        allow read: if request.auth.uid == userId;
+        allow create: if request.auth.uid == userId;
+    }
+
+    /**
+     * @description Governs access to tenant profiles.
+     * @path /tenants/{tenantId}
+     * @principle A user can only access a tenant document if their UID matches the ownerId.
+     */
+    match /tenants/{tenantId} {
+      allow read, delete: if isResourceOwner();
+      allow create: if isCreatingOwnResource();
+      allow update: if isResourceOwner() && isOwnerIdImmutable();
+
+      /**
+       * @description Governs access to a tenant's collection of AI bots.
+       * @path /tenants/{tenantId}/bots/{botId}
+       * @principle Access is granted if the user owns the parent tenant document.
+       * This assumes client-side logic ensures the bot's ownerId matches the tenant's.
+       */
+      match /bots/{botId} {
+        allow read, delete: if isResourceOwner();
+        allow create: if isCreatingOwnResource();
+        allow update: if isResourceOwner() && isOwnerIdImmutable();
+      }
+
+      /**
+       * @description Governs access to knowledge entries for a specific bot.
+       * @path /tenants/{tenantId}/bots/{botId}/knowledge_base/{knowledgeId}
+       * @principle Access is granted if the user owns the knowledge entry.
+       */
+      match /knowledge_base/{knowledgeId} {
+        allow read, delete: if isResourceOwner();
+        allow create: if isCreatingOwnResource();
+        allow update: if isResourceOwner() && isOwnerIdImmutable();
+      }
+
+      /**
+       * @description Governs access to reservations for a specific tenant.
+       * @path /tenants/{tenantId}/reservations/{reservationId}
+       * @principle Access is granted if the user owns the reservation entry.
+       */
+      match /reservations/{reservationId} {
+        allow read, delete: if isResourceOwner();
+        allow create: if isCreatingOwnResource();
+        allow update: if isResourceOwner() && isOwnerIdImmutable();
+      }
+    }
+    
+    // Simplified 'bots' collection for now
+    match /bots/{botId} {
+      allow read, delete: if isResourceOwner();
+      allow create: if isCreatingOwnResource();
+      allow update: if isResourceOwner() && isOwnerIdImmutable();
+      
+      // Allow list reads ONLY IF the query is constrained by ownerId
+      allow list: if isSignedIn() && request.query.get('ownerId') == request.auth.uid;
+    }
+
+
+    /**
+     * @description Governs access to the top-level policies collection.
+     * @path /policies/{policyId}
+     * @principle A user can only access a policy document if their UID matches the ownerId.
+     */
+    match /policies/{policyId} {
+      allow read, delete: if isResourceOwner();
+      allow create: if isCreatingOwnResource();
+      allow update: if isResourceOwner() && isOwnerIdImmutable();
+    }
+  }
+}

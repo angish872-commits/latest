@@ -30,12 +30,13 @@ export async function signUpWithEmail(prevState: any, formData: FormData) {
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
-    // We are not creating a user profile document here, as the firestore.rules
-    // are not yet configured to allow it.
-    // await setDoc(doc(firestore, 'users', user.uid), {
-    //     email: user.email,
-    //     id: user.uid,
-    // });
+    
+    // Create a user profile document in Firestore
+    await setDoc(doc(firestore, 'users', user.uid), {
+        email: user.email,
+        id: user.uid,
+        ownerId: user.uid, // Add ownerId for security rules
+    });
     return { success: true, message: 'Sign up successful!' };
   } catch (error: any) {
     return { success: false, message: error.message };
@@ -55,7 +56,7 @@ export async function signInWithEmail(prevState: any, formData: FormData) {
     try {
         await signInWithEmailAndPassword(auth, email, password);
         return { success: true, message: 'Sign in successful!' };
-    } catch (error: any) {
+    } catch (error: any)
         return { success: false, message: 'Invalid email or password.' };
     }
 }

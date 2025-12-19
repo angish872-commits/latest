@@ -21,7 +21,13 @@ export default function DashboardLayout({
   const pathname = usePathname();
 
   useEffect(() => {
-    if (!isUserLoading && !user && pathname?.startsWith('/dashboard')) {
+    // If auth is loading, don't do anything yet.
+    if (isUserLoading) return;
+
+    // If the user is not authenticated and is trying to access a protected dashboard route,
+    // redirect them to the login page.
+    const isAuthPage = pathname === '/login' || pathname === '/signup';
+    if (!user && !isAuthPage) {
       router.push('/login');
     }
   }, [user, isUserLoading, router, pathname]);

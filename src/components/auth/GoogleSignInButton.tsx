@@ -10,17 +10,11 @@ import { useToast } from '@/hooks/use-toast';
 
 function GoogleIcon() {
     return (
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 2a10 10 0 1 0 10 10" />
-            <path d="M12 2a10 10 0 0 0-7.07 2.93" />
-            <path d="M22 12a10 10 0 0 0-2.93-7.07" />
-            <path d="M12 22a10 10 0 0 0 7.07-2.93" />
-            <path d="M2 12a10 10 0 0 0 2.93 7.07" />
-            <path d="M4 8h16" />
-            <path d="M4 16h16" />
-            <path d="M8 4v16" />
-            <path d="M16 4v16" />
+        <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2">
+            <path
+                d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.05 1.05-2.36 1.95-4.25 1.95-3.37 0-6.13-2.8-6.13-6.34s2.76-6.34 6.13-6.34c1.88 0 3.25.78 4.1 1.6l2.35-2.35C17.03 3.48 15.12 2.5 12.48 2.5c-5.48 0-9.88 4.4-9.88 9.84s4.4 9.84 9.88 9.84c2.8 0 5.03-.94 6.7-2.6 1.76-1.76 2.3-4.4 2.3-6.7v-.45h-9.22Z"
+                fill="currentColor"
+            />
         </svg>
     )
 }
@@ -44,6 +38,7 @@ export function GoogleSignInButton() {
         await setDoc(userDocRef, {
             email: user.email,
             id: user.uid,
+            ownerId: user.uid
         });
       }
       toast({ title: 'Success', description: 'Signed in with Google successfully.' });

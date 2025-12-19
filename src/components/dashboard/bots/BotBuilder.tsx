@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { integrateKnowledgeBase } from '@/ai/flows/knowledge-base-integration';
 import { Save, Loader2, BrainCircuit, Bot as BotIcon, Palette } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useUser } from '@/firebase';
 
 const botSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters'),
@@ -31,6 +32,7 @@ export function BotBuilder({ initialData }: { initialData: Bot }) {
   const [isSyncing, startSyncTransition] = useTransition();
   const { toast } = useToast();
   const router = useRouter();
+  const { user } = useUser();
 
   const form = useForm<BotFormData>({
     resolver: zodResolver(botSchema),
@@ -45,8 +47,12 @@ export function BotBuilder({ initialData }: { initialData: Bot }) {
   const watchedValues = form.watch();
 
   const handleSaveChanges = async (data: BotFormData) => {
+    if (!user) {
+        toast({ title: 'Error', description: 'You must be logged in.', variant: 'destructive' });
+        return;
+    }
     startTransition(() => {
-      updateBot(initialData.userId, initialData.id, {
+      updateBot(initialData.id, {
         name: data.name,
         primaryColor: data.primaryColor,
         systemPrompt: data.systemPrompt,
