@@ -1,9 +1,11 @@
 'use server';
 
-import { db } from '@/lib/firebase';
+import { initializeFirebaseOnServer } from '@/firebase/server-init';
 import { Bot } from '@/lib/types';
-import { collection, addDoc, serverTimestamp, getDocs, doc, getDoc, updateDoc, deleteDoc, query, where } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, getDocs, doc, getDoc, updateDoc, deleteDoc, query } from 'firebase/firestore';
 import { revalidatePath } from 'next/cache';
+
+const { firestore: db } = initializeFirebaseOnServer();
 
 export async function createBot(data: {
   name: string;

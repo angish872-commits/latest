@@ -1,6 +1,6 @@
-// This file is deprecated. Please use the exports from @/firebase instead.
-import { initializeFirebase } from '@/firebase';
+// This file is deprecated. Please use the exports from @/firebase for client-side code instead.
+import { initializeFirebaseOnServer } from '@/firebase/server-init';
 
-const { app, auth, firestore: db } = initializeFirebase();
+const { firebaseApp: app, auth, firestore: db } = initializeFirebaseOnServer();
 
 export { app, auth, db };
