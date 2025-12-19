@@ -1,6 +1,6 @@
 'use client';
 
-import { useRequireAuth } from '@/hooks/use-auth';
+import { useUser } from '@/firebase';
 import { Logo } from '@/components/icons/Logo';
 import { UserNav } from '@/components/dashboard/UserNav';
 import { MainNav } from '@/components/dashboard/MainNav';
@@ -8,15 +8,25 @@ import { Button } from '@/components/ui/button';
 import { Menu } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
+import { useEffect } from 'react';
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading } = useRequireAuth();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+  const pathname = usePathname();
 
-  if (loading || !user) {
+  useEffect(() => {
+    if (!isUserLoading && !user && pathname?.startsWith('/dashboard')) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router, pathname]);
+
+  if (isUserLoading || !user) {
     return (
       <div className="flex h-screen items-center justify-center">
         <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-primary border-t-transparent"></div>

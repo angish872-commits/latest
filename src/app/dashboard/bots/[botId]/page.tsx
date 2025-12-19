@@ -1,15 +1,7 @@
-import { getBotById } from '@/app/actions/bots';
-import { BotBuilder } from '@/components/dashboard/bots/BotBuilder';
-import { useAuth } from '@/hooks/use-auth';
-import { redirect } from 'next/navigation';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Terminal } from 'lucide-react';
-import { headers } from 'next/headers';
 
 // This is a workaround to get user on server component.
 // In a real app, a proper session management system should be in place.
 async function getUserIdFromServer() {
-  const headersList = headers();
   // This header is set in a hypothetical middleware that is not part of this implementation
   // but this pattern allows server components to access user info.
   // For this prototype, we'll make this page a client component to use the auth hook.
@@ -35,9 +27,15 @@ export default async function BotEditorPage({ params }: { params: { botId: strin
 import { useEffect, useState } from 'react';
 import type { Bot } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { redirect } from 'next/navigation';
+import { useUser } from '@/firebase';
+import { getBotById } from '@/app/actions/bots';
+import { BotBuilder } from '@/components/dashboard/bots/BotBuilder';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Terminal } from 'lucide-react';
 
 function BotEditorPageClient({ botId }: { botId: string }) {
-    const { user, loading: authLoading } = useAuth();
+    const { user, isUserLoading: authLoading } = useUser();
     const [bot, setBot] = useState<Bot | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);

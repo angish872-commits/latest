@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
-import { auth, db } from '@/lib/firebase';
+import { GoogleAuthProvider, signInWithPopup, getAuth } from 'firebase/auth';
+import { useFirebase } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
@@ -29,6 +29,7 @@ export function GoogleSignInButton() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+  const { auth, firestore } = useFirebase();
 
   const handleSignIn = async () => {
     setIsLoading(true);
@@ -37,14 +38,12 @@ export function GoogleSignInButton() {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
 
-      const userDocRef = doc(db, 'users', user.uid);
+      const userDocRef = doc(firestore, 'users', user.uid);
       const userDoc = await getDoc(userDocRef);
       if (!userDoc.exists()) {
         await setDoc(userDocRef, {
             email: user.email,
-            displayName: user.displayName,
-            photoURL: user.photoURL,
-            createdAt: new Date(),
+            id: user.uid,
         });
       }
       toast({ title: 'Success', description: 'Signed in with Google successfully.' });

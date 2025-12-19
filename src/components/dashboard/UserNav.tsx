@@ -11,14 +11,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useAuth } from '@/hooks/use-auth';
+import { useUser } from '@/firebase';
 import { handleSignOut } from '@/app/actions/auth';
 import { useRouter } from 'next/navigation';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { User, LogOut } from 'lucide-react';
 
 export function UserNav() {
-  const { user } = useAuth();
+  const { user } = useUser();
   const router = useRouter();
   const avatarImage = PlaceHolderImages.find(p => p.id === 'avatar-1');
 

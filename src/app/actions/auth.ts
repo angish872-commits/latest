@@ -4,8 +4,9 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
+  getAuth,
 } from 'firebase/auth';
-import { auth, db } from '@/lib/firebase';
+import { initializeFirebase } from '@/firebase';
 import { z } from 'zod';
 import { doc, setDoc } from 'firebase/firestore';
 
@@ -13,6 +14,7 @@ const emailSchema = z.string().email({ message: 'Invalid email address' });
 const passwordSchema = z.string().min(6, { message: 'Password must be at least 6 characters long' });
 
 export async function signUpWithEmail(prevState: any, formData: FormData) {
+  const { auth, firestore } = initializeFirebase();
   const email = formData.get('email') as string;
   const password = formData.get('password') as string;
 
@@ -29,11 +31,9 @@ export async function signUpWithEmail(prevState: any, formData: FormData) {
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     const user = userCredential.user;
-    await setDoc(doc(db, 'users', user.uid), {
+    await setDoc(doc(firestore, 'users', user.uid), {
         email: user.email,
-        displayName: user.displayName,
-        photoURL: user.photoURL,
-        createdAt: new Date(),
+        id: user.uid,
     });
     return { success: true, message: 'Sign up successful!' };
   } catch (error: any) {
@@ -42,6 +42,7 @@ export async function signUpWithEmail(prevState: any, formData: FormData) {
 }
 
 export async function signInWithEmail(prevState: any, formData: FormData) {
+    const { auth } = initializeFirebase();
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
 
@@ -59,6 +60,7 @@ export async function signInWithEmail(prevState: any, formData: FormData) {
 }
 
 export async function handleSignOut() {
+    const { auth } = initializeFirebase();
     try {
         await signOut(auth);
         return { success: true, message: 'Sign out successful!' };

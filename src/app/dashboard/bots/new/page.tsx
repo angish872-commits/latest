@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/use-auth';
+import { useUser } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { createBot } from '@/app/actions/bots';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,7 +27,7 @@ type NewBotFormData = z.infer<typeof newBotSchema>;
 export default function NewBotPage() {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
-  const { user, loading: authLoading } = useAuth();
+  const { user, isUserLoading: authLoading } = useUser();
   const { toast } = useToast();
 
   const form = useForm<NewBotFormData>({
