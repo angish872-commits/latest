@@ -1,0 +1,155 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the LogicBot application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "Bot": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Bot",
+      "type": "object",
+      "description": "Represents an AI bot created and managed by a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the bot."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Bot)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the bot."
+        },
+        "systemPrompt": {
+          "type": "string",
+          "description": "System prompt used to configure the bot's behavior."
+        },
+        "primaryColor": {
+          "type": "string",
+          "description": "Primary color associated with the bot."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "systemPrompt",
+        "primaryColor"
+      ]
+    },
+    "Knowledge": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Knowledge",
+      "type": "object",
+      "description": "Represents a piece of knowledge stored for a specific bot.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the knowledge entry."
+        },
+        "botId": {
+          "type": "string",
+          "description": "Reference to Bot. (Relationship: Bot 1:N Knowledge)"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Summarized knowledge content."
+        }
+      },
+      "required": [
+        "id",
+        "botId",
+        "summary"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. The 'userId' parameter identifies the user, based on their `request.auth.uid`.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "users/{userId}/bots/{botId}",
+        "definition": {
+          "entityName": "Bot",
+          "schema": {
+            "$ref": "#/backend/entities/Bot"
+          },
+          "description": "Stores bots created by a specific user. Path-based ownership ensures only the authenticated user (userId) can manage their bots.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "botId",
+              "description": "The unique identifier for the bot."
+            }
+          ]
+        }
+      },
+      {
+        "path": "users/{userId}/bots/{botId}/knowledge/{knowledgeId}",
+        "definition": {
+          "entityName": "Knowledge",
+          "schema": {
+            "$ref": "#/backend/entities/Knowledge"
+          },
+          "description": "Stores knowledge entries associated with a specific bot owned by a user.  Path-based ownership continues to provide secure access based on the 'userId' and 'botId'.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "botId",
+              "description": "The unique identifier for the bot."
+            },
+            {
+              "name": "knowledgeId",
+              "description": "The unique identifier for the knowledge entry."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to provide a secure, scalable, and easily debuggable data model for the LogicBot application. It leverages path-based ownership and denormalization to ensure authorization independence and efficient data access. The structure is segregated into collections based on entity type to maintain a homogeneous security posture, making the security rules simple and robust. The core principle is to ensure that authorization can be determined without using `get()` calls in security rules. The structure is optimized to support list operations (QAPs) by ensuring data with different access control requirements are stored in separate collections.\n\n*   **Users:** User data is stored in a top-level `users` collection, enabling easy management of user profiles.\n*   **Bots:** Each user's bots are stored in a subcollection `users/{userId}/bots`. This establishes clear ownership and enables path-based security rules based on `request.auth.uid`.\n*   **Knowledge:** Knowledge entries associated with each bot are stored in a subcollection `users/{userId}/bots/{botId}/knowledge`. This continues the hierarchical ownership pattern, enabling the secure management of knowledge entries associated with a specific bot.\n\nThis design ensures authorization independence by avoiding the need to `get()` parent documents to validate access. For example, to secure the `knowledge` subcollection, the rules only need to check that `request.auth.uid == userId`, thanks to the path-based ownership."
+  }
+}
