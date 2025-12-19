@@ -28,7 +28,7 @@ export function LoginForm() {
   useEffect(() => {
     if (state.success) {
       toast({ title: 'Success!', description: state.message });
-      router.push('/dashboard');
+      router.push('/dashboard/bots');
     } else if (state.message) {
       toast({ title: 'Error', description: state.message, variant: 'destructive' });
     }
