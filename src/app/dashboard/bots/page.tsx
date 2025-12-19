@@ -4,9 +4,8 @@ import { Suspense } from 'react';
 import { BotList } from '@/components/dashboard/bots/BotList';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { PlusCircle } from 'lucide-react';
+import { PlusCircle, User } from 'lucide-react';
 import { useUser } from '@/firebase';
-import { redirect } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 
 
@@ -33,9 +32,23 @@ function BotListPageClient() {
     }
 
     if (!user) {
-        // This should theoretically not be reached due to layout protection
-        redirect('/login');
-        return null;
+        return (
+            <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm h-96">
+                <div className="flex flex-col items-center gap-2 text-center">
+                    <User className="h-16 w-16 text-muted-foreground" />
+                    <h3 className="text-2xl font-bold tracking-tight">Login to see your bots</h3>
+                    <p className="text-sm text-muted-foreground">
+                        Sign up or log in to create and manage your bots.
+                    </p>
+                    <Button className="mt-4" asChild>
+                        <Link href="/login">
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Login / Sign Up
+                        </Link>
+                    </Button>
+                </div>
+            </div>
+        )
     }
 
     return (
@@ -47,6 +60,8 @@ function BotListPageClient() {
 
 
 export default function BotsPage() {
+    const { user } = useUser();
+
     return (
         <>
             <div className="flex items-center justify-between">
@@ -54,7 +69,7 @@ export default function BotsPage() {
                     <h1 className="text-2xl font-bold tracking-tight font-headline">My Bots</h1>
                     <p className="text-muted-foreground">Here is a list of all your created bots.</p>
                 </div>
-                <Button asChild>
+                <Button asChild disabled={!user}>
                     <Link href="/dashboard/bots/new">
                         <PlusCircle className="mr-2 h-4 w-4" />
                         New Bot

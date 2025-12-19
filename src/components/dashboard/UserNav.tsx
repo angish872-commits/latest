@@ -15,7 +15,8 @@ import { useUser } from '@/firebase';
 import { handleSignOut } from '@/app/actions/auth';
 import { useRouter } from 'next/navigation';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { User, LogOut } from 'lucide-react';
+import { User, LogOut, LogIn } from 'lucide-react';
+import Link from 'next/link';
 
 export function UserNav() {
   const { user } = useUser();
@@ -28,7 +29,14 @@ export function UserNav() {
   };
   
   if (!user) {
-    return null;
+    return (
+        <Button asChild>
+            <Link href="/login">
+                <LogIn className="mr-2 h-4 w-4" />
+                Login
+            </Link>
+        </Button>
+    )
   }
 
   const getInitials = (name: string | null | undefined) => {

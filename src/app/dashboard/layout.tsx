@@ -8,8 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Menu } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
-import { useEffect } from 'react';
 
 export default function DashboardLayout({
   children,
@@ -17,22 +15,9 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { user, isUserLoading } = useUser();
-  const router = useRouter();
-  const pathname = usePathname();
 
-  useEffect(() => {
-    // If auth is loading, don't do anything yet.
-    if (isUserLoading) return;
-
-    // If the user is not authenticated and is trying to access a protected dashboard route,
-    // redirect them to the login page.
-    const isAuthPage = pathname === '/login' || pathname === '/signup';
-    if (!user && !isAuthPage) {
-      router.push('/login');
-    }
-  }, [user, isUserLoading, router, pathname]);
-
-  if (isUserLoading || !user) {
+  // If we are loading, show a spinner. This is important for the initial check.
+  if (isUserLoading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <div className="h-16 w-16 animate-spin rounded-full border-4 border-solid border-primary border-t-transparent"></div>
@@ -40,6 +25,8 @@ export default function DashboardLayout({
     );
   }
 
+  // The rest of the layout renders for both logged-in and anonymous users.
+  // The UserNav component will handle showing login/signup buttons if user is null.
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">

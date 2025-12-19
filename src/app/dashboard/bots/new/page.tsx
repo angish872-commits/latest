@@ -13,8 +13,9 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Loader2, PlusCircle } from 'lucide-react';
+import { Loader2, PlusCircle, User } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import Link from 'next/link';
 
 const newBotSchema = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters'),
@@ -69,6 +70,26 @@ export default function NewBotPage() {
         <Skeleton className="h-[400px] w-full" />
       </div>
     );
+  }
+
+  if (!user) {
+    return (
+        <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed shadow-sm h-96 max-w-2xl mx-auto">
+            <div className="flex flex-col items-center gap-2 text-center">
+                <User className="h-16 w-16 text-muted-foreground" />
+                <h3 className="text-2xl font-bold tracking-tight">Login to create a bot</h3>
+                <p className="text-sm text-muted-foreground">
+                    Sign up or log in to create and manage your bots.
+                </p>
+                <Button className="mt-4" asChild>
+                    <Link href="/login">
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Login / Sign Up
+                    </Link>
+                </Button>
+            </div>
+        </div>
+    )
   }
 
   return (
