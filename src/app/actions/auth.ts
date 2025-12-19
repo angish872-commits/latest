@@ -56,7 +56,7 @@ export async function signInWithEmail(prevState: any, formData: FormData) {
     try {
         await signInWithEmailAndPassword(auth, email, password);
         return { success: true, message: 'Sign in successful!' };
-    } catch (error: any)
+    } catch (error: any) {
         return { success: false, message: 'Invalid email or password.' };
     }
 }
